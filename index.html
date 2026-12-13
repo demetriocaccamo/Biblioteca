@@ -435,6 +435,15 @@
         </label>
         <div style="font-size:11.5px;color:#c08060;margin-top:8px;line-height:1.4">⚠️ L'importazione sovrascrive i dati attuali.</div>
       </div>
+
+      <div style="margin-top:20px;border-top:1px solid #e9dcc4;padding-top:18px">
+        <div style="font-size:13.5px;color:#8d7c66;margin-bottom:10px;font-weight:600">Aggiornamento app</div>
+        <div style="font-size:13px;color:#a0906f;margin-bottom:12px;line-height:1.45">Se i libri non si aggiornano, usa questo pulsante per svuotare la cache e ricaricare l'app.</div>
+        <button onClick="{{ forceUpdate }}" style="width:100%;background:#4f6b8a;color:#fff;border:none;border-radius:13px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Forza aggiornamento
+        </button>
+      </div>
     </div>
     </sc-if>
 
@@ -1117,6 +1126,21 @@ class Component extends DCLogic {
           }
         };
         reader.readAsText(file);
+      },
+
+      forceUpdate: async () => {
+        this.setState({ toast: 'Aggiornamento in corso…' });
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await reg.update();
+          }
+        } catch (e) {}
+        window.location.reload(true);
       },
 
       // search
